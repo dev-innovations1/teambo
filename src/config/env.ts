@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+const databaseUrlSchema = z.url({ protocol: /^postgres(ql)?$/ });
+const redisUrlSchema = z.url({ protocol: /^rediss?$/ });
+
+const webEnvSchema = z.object({
+  DATABASE_URL: databaseUrlSchema,
+  REDIS_URL: redisUrlSchema,
+});
+
+const workerEnvSchema = z.object({
+  DATABASE_URL: databaseUrlSchema,
+  REDIS_URL: redisUrlSchema,
+});
+
+const migrationEnvSchema = z.object({
+  DATABASE_URL: databaseUrlSchema,
+});
+
+function parseEnv<Schema extends z.ZodType>(schema: Schema, source: NodeJS.ProcessEnv): z.infer<Schema> {
+  const parsedEnv = schema.safeParse(source);
+
+  if (!parsedEnv.success) {
+    const variableNames = [...new Set(parsedEnv.error.issues.map((issue) => issue.path.join('.')))];
+    throw new Error(`Invalid environment variables: ${variableNames.join(', ')}`);
+  }
+
+  return parsedEnv.data;
+}
+
+export function parseWebEnv(source: NodeJS.ProcessEnv = process.env) {
+  return parseEnv(webEnvSchema, source);
+}
+
+export function parseWorkerEnv(source: NodeJS.ProcessEnv = process.env) {
+  return parseEnv(workerEnvSchema, source);
+}
+
+export function parseMigrationEnv(source: NodeJS.ProcessEnv = process.env) {
+  return parseEnv(migrationEnvSchema, source);
+}
