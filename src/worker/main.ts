@@ -2,6 +2,7 @@ import { parseWorkerEnv } from '../config/env';
 import { createDatabase } from '../db/client';
 import { DATABASE_TIMEOUT_MS } from '../db/db-constants';
 import { checkDependencies } from '../health/check-dependencies';
+import { markInterruptedRunsFailed } from '../journal/run-journal';
 import { createRedis, createWorkerRedis } from '../redis/client';
 import { createWebhookQueue, startWebhookRecovery } from '../webhooks/webhook-queue';
 import { startWebhookWorker } from '../webhooks/webhook-worker';
@@ -50,6 +51,8 @@ async function startWorker() {
     await closeConnections();
     throw new Error(`Dependencies unreachable: database ${isDatabaseReady}, redis ${isRedisReady}`);
   }
+
+  await markInterruptedRunsFailed(database);
 
   const workerRedis = createWorkerRedis(env.REDIS_URL);
   const stopWebhookWorker = startWebhookWorker({ database, redis: workerRedis, handleEvent: logWebhookEvent });
