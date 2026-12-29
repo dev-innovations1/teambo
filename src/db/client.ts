@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
@@ -18,3 +19,13 @@ export function createDatabase(connectionString: string, { queryTimeoutMs }: { q
 }
 
 export type Database = ReturnType<typeof createDatabase>;
+
+export function describeError(error: unknown) {
+  const sourceError = error instanceof DrizzleQueryError ? error.cause : error;
+
+  if (!(sourceError instanceof Error)) {
+    return String(sourceError);
+  }
+
+  return sourceError.message || (sourceError as NodeJS.ErrnoException).code || sourceError.name;
+}

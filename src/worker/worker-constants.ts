@@ -1,0 +1,1 @@
+export const SHUTDOWN_TIMEOUT_MS = 8000;

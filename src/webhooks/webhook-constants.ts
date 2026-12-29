@@ -1,0 +1,11 @@
+export const MAX_BODY_BYTES = 25 * 1024 * 1024;
+export const FAILURE_REASON_MAX_LENGTH = 500;
+export const RECEIVED_STALE_AFTER_MINUTES = 1;
+export const QUEUED_STALE_AFTER_MINUTES = 10;
+export const SLACK_TIMESTAMP_TOLERANCE_SECONDS = 300;
+export const WEBHOOK_QUEUE_NAME = 'webhook-events';
+export const RECOVERY_INTERVAL_MS = 60_000;
+export const RECOVERY_BATCH_SIZE = 100;
+export const JOB_ATTEMPTS = 6;
+export const JOB_BACKOFF_DELAY_MS = 10_000;
+export const DATABASE_OUTAGE_DELAY_MS = 30_000;

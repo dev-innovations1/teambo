@@ -2,10 +2,14 @@ import { z } from 'zod';
 
 const databaseUrlSchema = z.url({ protocol: /^postgres(ql)?$/ });
 const redisUrlSchema = z.url({ protocol: /^rediss?$/ });
+const webhookSecretSchema = z.string().min(16);
 
 const webEnvSchema = z.object({
   DATABASE_URL: databaseUrlSchema,
   REDIS_URL: redisUrlSchema,
+  SLACK_SIGNING_SECRET: webhookSecretSchema,
+  GITHUB_WEBHOOK_SECRET: webhookSecretSchema,
+  JIRA_WEBHOOK_SECRET: webhookSecretSchema,
 });
 
 const workerEnvSchema = z.object({
