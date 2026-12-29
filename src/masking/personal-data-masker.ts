@@ -24,6 +24,7 @@ const PATTERN_SOURCES: PatternSource[] = [
     pattern:
       /(?<![A-Za-z0-9_-])(?:sk-|sk_live_|sk_test_|rk_live_|whsec_|ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|glpat-|xox[abeoprs]-|xapp-|AKIA|ASIA|AIza|npm_|ATATT)[A-Za-z0-9_=-]{8,}/g,
   },
+  { category: 'SECRET', pattern: /(?<![A-Za-z0-9_-])apr_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/g },
   { category: 'SECRET', pattern: /https:\/\/hooks\.slack\.com\/services\/(?<secret>[A-Za-z0-9/_-]+)/dg },
   { category: 'SECRET', pattern: /:\/\/[^\s:/@]*:(?<secret>[^\s/@]+)@/dg },
   { category: 'SECRET', pattern: /\b(?:Bearer|Basic) +(?<secret>[A-Za-z0-9._~+/=-]{16,})/dg },

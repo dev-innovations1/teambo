@@ -1,8 +1,9 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { DrizzleQueryError } from 'drizzle-orm';
 
-import { describeError } from '../db/client';
+import { describeError, type Database } from '../db/client';
 import { markRunFailed, markRunSucceeded, recordCall, startRun } from '../journal/run-journal';
+import { findIdentityDirectory } from '../masking/identity-directory';
 import { createPersonalDataMasker } from '../masking/personal-data-masker';
 import { FALLBACK_MODEL, TOOL_ERROR_MAX_LENGTH, UNTRUSTED_DATA_NOTE, DEFAULT_LIMITS } from './agent-constants';
 import type { ClaudeModel, AgentTool, AgentRunOptions, RunContext } from './agent.types';
@@ -20,7 +21,8 @@ export class AgentRunError extends Error {
 
 export async function runAgent<Output>(options: AgentRunOptions<Output>) {
   const { database, workflow, webhookEventId, model, knownIdentities } = options;
-  const masker = createPersonalDataMasker(knownIdentities);
+  const storedIdentities = await loadStoredIdentities(database);
+  const masker = createPersonalDataMasker([...storedIdentities, ...knownIdentities]);
   const runId = await startRun(database, { workflow, webhookEventId, model });
 
   try {
@@ -37,6 +39,18 @@ export async function runAgent<Output>(options: AgentRunOptions<Output>) {
 
     throw new AgentRunError(failureReason, { isRetryable: isRetryableError(error) });
   }
+}
+
+async function loadStoredIdentities(database: Database) {
+  const identities = await findIdentityDirectory(database, 'slack').catch((error: unknown) => {
+    throw new AgentRunError(`Identity directory was not read: ${describeError(error)}`, { isRetryable: true });
+  });
+
+  if (!identities) {
+    throw new AgentRunError('Slack identity directory is not loaded yet', { isRetryable: true });
+  }
+
+  return identities;
 }
 
 function isRetryableError(error: unknown) {

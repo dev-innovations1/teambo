@@ -3,6 +3,10 @@ import { z } from 'zod';
 const databaseUrlSchema = z.url({ protocol: /^postgres(ql)?$/ });
 const redisUrlSchema = z.url({ protocol: /^rediss?$/ });
 const webhookSecretSchema = z.string().min(16);
+const slackUserIdListSchema = z
+  .string()
+  .regex(/^\s*[UW][A-Z0-9]+\s*(?:,\s*[UW][A-Z0-9]+\s*)*$/)
+  .transform((userIdList) => userIdList.split(',').map((userId) => userId.trim()));
 
 const webEnvSchema = z.object({
   DATABASE_URL: databaseUrlSchema,
@@ -16,6 +20,9 @@ const workerEnvSchema = z.object({
   DATABASE_URL: databaseUrlSchema,
   REDIS_URL: redisUrlSchema,
   ANTHROPIC_API_KEY: z.string().min(1),
+  SLACK_BOT_TOKEN: z.string().min(1),
+  SLACK_APPROVAL_CHANNEL_ID: z.string().min(1),
+  SLACK_APPROVER_USER_IDS: slackUserIdListSchema,
 });
 
 const migrationEnvSchema = z.object({

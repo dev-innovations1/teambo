@@ -13,12 +13,25 @@ import {
   unique,
 } from 'drizzle-orm/pg-core';
 
+import type { KnownIdentity } from '../masking/masking.types';
+
 export const webhookProvider = pgEnum('webhook_provider', ['slack', 'github', 'jira']);
 export const webhookStatus = pgEnum('webhook_status', ['RECEIVED', 'QUEUED', 'PROCESSED', 'FAILED']);
 
 export const runStatus = pgEnum('run_status', ['RUNNING', 'SUCCEEDED', 'FAILED']);
 export const callKind = pgEnum('call_kind', ['MODEL', 'TOOL']);
 export const callStatus = pgEnum('call_status', ['SUCCEEDED', 'FAILED']);
+export const approvalStatus = pgEnum('approval_status', [
+  'CREATED',
+  'PENDING',
+  'EXECUTING',
+  'SUCCEEDED',
+  'FAILED',
+  'UNKNOWN',
+  'REJECTED',
+  'EXPIRED',
+  'CANCELLED',
+]);
 
 export const webhookEvents = pgTable(
   'webhook_events',
@@ -88,3 +101,40 @@ export const calls = pgTable(
   },
   (table) => [index('calls_run_id_index').on(table.runId)],
 );
+
+export const approvals = pgTable(
+  'approvals',
+  {
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    runId: bigint('run_id', { mode: 'number' }).references(() => runs.id),
+    webhookEventId: bigint('webhook_event_id', { mode: 'number' }).references(() => webhookEvents.id),
+    action: text().notNull(),
+    arguments: jsonb().notNull(),
+    tokenHash: text('token_hash').unique('approvals_token_hash_unique'),
+    status: approvalStatus().notNull().default('CREATED'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    deliveryAttempts: integer('delivery_attempts').notNull().default(0),
+    nextDeliveryAt: timestamp('next_delivery_at', { withTimezone: true }).notNull().defaultNow(),
+    slackMessageTs: text('slack_message_ts'),
+    decidedBy: text('decided_by'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decisionEventId: bigint('decision_event_id', { mode: 'number' }).references(() => webhookEvents.id),
+    resultUrl: text('result_url'),
+    failureReason: text('failure_reason'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('approvals_run_id_index').on(table.runId),
+    unique('approvals_webhook_event_id_action_unique').on(table.webhookEventId, table.action),
+    index('approvals_unfinished_index')
+      .on(table.status, table.id)
+      .where(sql`${table.status} in ('CREATED', 'PENDING')`),
+  ],
+);
+
+export const identityDirectories = pgTable('identity_directories', {
+  source: webhookProvider().primaryKey(),
+  identities: jsonb().$type<KnownIdentity[]>().notNull(),
+  refreshedAt: timestamp('refreshed_at', { withTimezone: true }).notNull().defaultNow(),
+});

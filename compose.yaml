@@ -78,6 +78,9 @@ services:
       DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@postgres:5432/app
       REDIS_URL: redis://redis:6379
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY is required}
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:?SLACK_BOT_TOKEN is required}
+      SLACK_APPROVAL_CHANNEL_ID: ${SLACK_APPROVAL_CHANNEL_ID:?SLACK_APPROVAL_CHANNEL_ID is required}
+      SLACK_APPROVER_USER_IDS: ${SLACK_APPROVER_USER_IDS:?SLACK_APPROVER_USER_IDS is required}
     depends_on:
       migrate:
         condition: service_completed_successfully

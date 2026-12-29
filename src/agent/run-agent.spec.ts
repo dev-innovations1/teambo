@@ -2,16 +2,17 @@ import { PGlite } from '@electric-sql/pglite';
 import { asc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import type { Database } from '../db/client';
-import { calls, runs } from '../db/schema';
+import { calls, identityDirectories, runs } from '../db/schema';
 import type { AgentTool } from './agent.types';
 import { createClaudeGateway } from './claude-gateway';
 import { runAgent } from './run-agent';
 
 const customerEmail = 'customer@example.com';
+const teammateName = 'Grace Hopper';
 const client = new PGlite();
 const testDatabase = drizzle({ client });
 const database = testDatabase as unknown as Database;
@@ -51,7 +52,7 @@ function startTestRun(claude: ReturnType<typeof createClaudeGateway>) {
     workflow: 'ticket-summary',
     model: 'claude-sonnet-5-6',
     instructions: 'Summarize the ticket.',
-    task: `Summarize ticket T-1 reported by ${customerEmail}`,
+    task: `Summarize ticket T-1 reported by ${customerEmail} for ${teammateName}`,
     tools: [findTicket],
     outputSchema,
     knownIdentities: [],
@@ -71,6 +72,13 @@ describe('runAgent', () => {
     await migrate(testDatabase, { migrationsFolder: 'drizzle' });
   }, 30_000);
 
+  beforeEach(async () => {
+    await testDatabase
+      .insert(identityDirectories)
+      .values({ source: 'slack', identities: [{ displayName: teammateName }] })
+      .onConflictDoNothing();
+  });
+
   afterAll(async () => {
     await client.close();
   });
@@ -89,6 +97,7 @@ describe('runAgent', () => {
     expect(restoreText(output.summary)).toBe(`Reply to ${customerEmail}`);
     expect(requestBodies).toHaveLength(2);
     expect(requestBodies.join()).not.toContain(customerEmail);
+    expect(requestBodies.join()).not.toContain(teammateName);
     expect(lastRun).toMatchObject({ status: 'SUCCEEDED', inputTokens: 2000, outputTokens: 200, costUsd: 0.006 });
     expect(journaledCalls).toMatchObject([
       { kind: 'MODEL', name: 'claude-sonnet-5-6', stopReason: 'tool_use', requestId: 'req_1' },
@@ -137,5 +146,13 @@ describe('runAgent', () => {
 
     expect(lastRun).toMatchObject({ status: 'FAILED', failureReason: 'Model stopped with refusal' });
     expect(journaledCalls).toHaveLength(2);
+  });
+
+  it('calls no model and asks for a retry without a stored identity list', async () => {
+    const { claude, requestBodies } = createFakeClaude();
+    await testDatabase.delete(identityDirectories);
+
+    await expect(startTestRun(claude)).rejects.toMatchObject({ name: 'AgentRunError', isRetryable: true });
+    expect(requestBodies).toHaveLength(0);
   });
 });

@@ -1,5 +1,8 @@
 import type { MaskCategory } from './masking.types';
 
+export const REFRESH_INTERVAL_MS = 60 * 60 * 1000;
+export const SLACKBOT_USER_ID = 'USLACKBOT';
+export const MIN_NAME_LENGTH = 2;
 export const CATEGORY_PRIORITY: MaskCategory[] = ['SECRET', 'TEXT', 'EMAIL', 'PERSON', 'IP', 'PHONE'];
 export const PLACEHOLDER_PATTERN = /\[(?:PERSON|EMAIL|PHONE|IP|SECRET|TEXT)_\d+\]/g;
 export const SPACELESS_SCRIPTS = ['Han', 'Hiragana', 'Katakana', 'Thai', 'Lao', 'Khmer', 'Myanmar']

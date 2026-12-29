@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 
+import { replaceApprovalTokens } from '../approvals/approval-token';
 import { SLACK_TIMESTAMP_TOLERANCE_SECONDS } from './webhook-constants';
 import type { WebhookMessage, WebhookReader } from './webhook.types';
 
@@ -50,12 +51,27 @@ function isSlackSignatureValid(headers: Headers, rawBody: Buffer, secret: string
   return isHmacValid(headers.get('x-slack-signature'), secret, 'v0=', [`v0:${timestamp}:`, rawBody]);
 }
 
-function parseJsonObject(text: string) {
+function parseJsonObject(text: string, reviver?: (key: string, value: unknown) => unknown) {
   try {
-    return jsonObjectSchema.safeParse(JSON.parse(text)).data;
+    return jsonObjectSchema.safeParse(JSON.parse(text, reviver)).data;
   } catch {
     return undefined;
   }
+}
+
+function sanitizeSlackValue(key: string, value: unknown) {
+  if (key === 'response_url') {
+    return undefined;
+  }
+
+  return typeof value === 'string' ? replaceApprovalTokens(value) : value;
+}
+
+function parseSlackPayload(text: string) {
+  const payload = parseJsonObject(text, sanitizeSlackValue);
+  delete payload?.token;
+
+  return payload;
 }
 
 function createEventMessage(
@@ -78,7 +94,7 @@ export const slackEventsReader: WebhookReader = {
   secretName: 'SLACK_SIGNING_SECRET',
   isSignatureValid: isSlackSignatureValid,
   readMessage(_headers, rawBody) {
-    const payload = parseJsonObject(rawBody.toString('utf8'));
+    const payload = parseSlackPayload(rawBody.toString('utf8'));
     const urlVerification = slackUrlVerificationSchema.safeParse(payload);
 
     if (urlVerification.success) {
@@ -99,7 +115,7 @@ export const slackInteractionsReader: WebhookReader = {
   isSignatureValid: isSlackSignatureValid,
   readMessage(_headers, rawBody) {
     const formPayload = new URLSearchParams(rawBody.toString('utf8')).get('payload');
-    const payload = formPayload === null ? undefined : parseJsonObject(formPayload);
+    const payload = formPayload === null ? undefined : parseSlackPayload(formPayload);
     const interaction = slackInteractionSchema.safeParse(payload);
 
     return interaction.success
