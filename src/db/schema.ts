@@ -1,8 +1,24 @@
 import { sql } from 'drizzle-orm';
-import { bigint, index, json, pgEnum, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  index,
+  integer,
+  json,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 
 export const webhookProvider = pgEnum('webhook_provider', ['slack', 'github', 'jira']);
 export const webhookStatus = pgEnum('webhook_status', ['RECEIVED', 'QUEUED', 'PROCESSED', 'FAILED']);
+
+export const runStatus = pgEnum('run_status', ['RUNNING', 'SUCCEEDED', 'FAILED']);
+export const callKind = pgEnum('call_kind', ['MODEL', 'TOOL']);
+export const callStatus = pgEnum('call_status', ['SUCCEEDED', 'FAILED']);
 
 export const webhookEvents = pgTable(
   'webhook_events',
@@ -26,4 +42,49 @@ export const webhookEvents = pgTable(
       .on(table.status, table.id)
       .where(sql`${table.status} in ('RECEIVED', 'QUEUED')`),
   ],
+);
+
+export const runs = pgTable(
+  'runs',
+  {
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    workflow: text().notNull(),
+    webhookEventId: bigint('webhook_event_id', { mode: 'number' }).references(() => webhookEvents.id),
+    model: text().notNull(),
+    status: runStatus().notNull().default('RUNNING'),
+    failureReason: text('failure_reason'),
+    inputTokens: integer('input_tokens').notNull().default(0),
+    outputTokens: integer('output_tokens').notNull().default(0),
+    cacheCreationInputTokens: integer('cache_creation_input_tokens').notNull().default(0),
+    cacheReadInputTokens: integer('cache_read_input_tokens').notNull().default(0),
+    costUsd: numeric('cost_usd', { precision: 14, scale: 8, mode: 'number' }).notNull().default(0),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (table) => [index('runs_webhook_event_id_index').on(table.webhookEventId)],
+);
+
+export const calls = pgTable(
+  'calls',
+  {
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    runId: bigint('run_id', { mode: 'number' })
+      .notNull()
+      .references(() => runs.id),
+    kind: callKind().notNull(),
+    name: text().notNull(),
+    status: callStatus().notNull(),
+    arguments: jsonb(),
+    stopReason: text('stop_reason'),
+    requestId: text('request_id'),
+    inputTokens: integer('input_tokens'),
+    outputTokens: integer('output_tokens'),
+    cacheCreationInputTokens: integer('cache_creation_input_tokens'),
+    cacheReadInputTokens: integer('cache_read_input_tokens'),
+    costUsd: numeric('cost_usd', { precision: 14, scale: 8, mode: 'number' }),
+    failureReason: text('failure_reason'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('calls_run_id_index').on(table.runId)],
 );

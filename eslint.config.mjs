@@ -6,4 +6,22 @@ export default defineConfig([
   ...nextCoreWebVitals,
   ...nextTypeScript,
   globalIgnores(['.*/**', 'dist/**', 'coverage/**', 'next-env.d.ts']),
+  {
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    ignores: ['src/agent/claude-gateway.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@anthropic-ai/sdk', '@anthropic-ai/sdk/**'],
+              allowTypeImports: true,
+              message: 'Call the Claude API through src/agent/claude-gateway.ts',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

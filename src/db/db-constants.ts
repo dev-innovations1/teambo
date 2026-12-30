@@ -1,1 +1,2 @@
 export const DATABASE_TIMEOUT_MS = 2000;
+export const STORED_TEXT_MAX_LENGTH = 500;

@@ -15,6 +15,7 @@ const webEnvSchema = z.object({
 const workerEnvSchema = z.object({
   DATABASE_URL: databaseUrlSchema,
   REDIS_URL: redisUrlSchema,
+  ANTHROPIC_API_KEY: z.string().min(1),
 });
 
 const migrationEnvSchema = z.object({

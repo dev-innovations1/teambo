@@ -1,12 +1,8 @@
 import { and, asc, eq, gt, inArray, lt, sql } from 'drizzle-orm';
 
-import type { Database } from '../db/client';
+import { toStoredText, type Database } from '../db/client';
 import { webhookEvents } from '../db/schema';
-import {
-  FAILURE_REASON_MAX_LENGTH,
-  RECEIVED_STALE_AFTER_MINUTES,
-  QUEUED_STALE_AFTER_MINUTES,
-} from './webhook-constants';
+import { RECEIVED_STALE_AFTER_MINUTES, QUEUED_STALE_AFTER_MINUTES } from './webhook-constants';
 import type { NewWebhookEvent } from './webhook.types';
 
 export async function saveWebhookEvent(database: Database, newWebhookEvent: NewWebhookEvent) {
@@ -88,7 +84,7 @@ export async function markWebhookEventFailed(database: Database, eventId: number
     .update(webhookEvents)
     .set({
       status: 'FAILED',
-      failureReason: failureReason.replaceAll('\u0000', '').slice(0, FAILURE_REASON_MAX_LENGTH),
+      failureReason: toStoredText(failureReason),
       finishedAt: sql`now()`,
     })
     .where(and(eq(webhookEvents.id, eventId), inArray(webhookEvents.status, ['RECEIVED', 'QUEUED'])));

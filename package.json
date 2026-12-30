@@ -18,6 +18,7 @@
     "stack:down": "docker compose --env-file .env.local down"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "bullmq": "~6.9.1",
     "drizzle-orm": "^0.45.4",
     "ioredis": "^6.2.0",
