@@ -1,10 +1,10 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { DrizzleQueryError } from 'drizzle-orm';
 
-import { describeError, type Database } from '../db/client';
-import { markRunFailed, markRunSucceeded, recordCall, startRun } from '../journal/run-journal';
-import { findIdentityDirectory } from '../masking/identity-directory';
-import { createPersonalDataMasker } from '../masking/personal-data-masker';
+import { describeError, type Database } from '../core/db/client';
+import { markRunFailed, markRunSucceeded, recordCall, startRun } from './journal/run-journal';
+import { findIdentityDirectory } from './masking/identity-directory';
+import { createPersonalDataMasker } from './masking/personal-data-masker';
 import { FALLBACK_MODEL, TOOL_ERROR_MAX_LENGTH, UNTRUSTED_DATA_NOTE, DEFAULT_LIMITS } from './agent-constants';
 import type { ClaudeModel, AgentTool, AgentRunOptions, RunContext } from './agent.types';
 import { describeClaudeError } from './claude-gateway';

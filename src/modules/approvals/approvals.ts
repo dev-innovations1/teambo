@@ -1,8 +1,8 @@
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { describeError, toStoredText, type Database } from '../db/client';
-import { approvals, webhookEvents } from '../db/schema';
+import { describeError, toStoredText, type Database } from '../../core/db/client';
+import { approvals, webhookEvents } from '../../core/db/schema';
 import type { WebhookEvent } from '../webhooks/webhook.types';
 import {
   APPROVE_ACTION_ID,

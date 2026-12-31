@@ -13,7 +13,7 @@ import {
   unique,
 } from 'drizzle-orm/pg-core';
 
-import type { KnownIdentity } from '../masking/masking.types';
+import type { KnownIdentity } from '../../ai/masking/masking.types';
 
 export const webhookProvider = pgEnum('webhook_provider', ['slack', 'github', 'jira']);
 export const webhookStatus = pgEnum('webhook_status', ['RECEIVED', 'QUEUED', 'PROCESSED', 'FAILED']);

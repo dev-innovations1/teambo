@@ -1,7 +1,7 @@
 import { DelayedError, UnrecoverableError, Worker, type Job } from 'bullmq';
 import { DrizzleQueryError } from 'drizzle-orm';
 
-import { describeError, type Database } from '../db/client';
+import { describeError, type Database } from '../../core/db/client';
 import { DATABASE_OUTAGE_DELAY_MS, WEBHOOK_QUEUE_NAME } from './webhook-constants';
 import { findWebhookEvent, markWebhookEventFailed, markWebhookEventProcessed } from './webhook-events';
 import type { WebhookJobData, WebhookWorkerOptions } from './webhook.types';

@@ -35,7 +35,7 @@ services:
   migrate:
     build: .
     image: secure-team-agent
-    command: ['node', 'dist/db/migrate.cjs']
+    command: ['node', 'dist/core/db/migrate.cjs']
     environment:
       DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@postgres:5432/app
     depends_on:

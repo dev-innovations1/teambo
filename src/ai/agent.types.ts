@@ -2,9 +2,9 @@ import type Anthropic from '@anthropic-ai/sdk';
 import type { ClientOptions } from '@anthropic-ai/sdk';
 import type { z } from 'zod';
 
-import type { Database } from '../db/client';
-import type { KnownIdentity } from '../masking/masking.types';
-import type { PersonalDataMasker } from '../masking/personal-data-masker';
+import type { Database } from '../core/db/client';
+import type { KnownIdentity } from './masking/masking.types';
+import type { PersonalDataMasker } from './masking/personal-data-masker';
 import type { DEFAULT_LIMITS } from './agent-constants';
 import type { ClaudeGateway } from './claude-gateway';
 

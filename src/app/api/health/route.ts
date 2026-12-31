@@ -1,4 +1,4 @@
-import { checkDependencies } from '../../../health/check-dependencies';
+import { checkDependencies } from '../../../modules/health/check-dependencies';
 import { getWebConnections } from '../../web-connections';
 
 export async function GET() {

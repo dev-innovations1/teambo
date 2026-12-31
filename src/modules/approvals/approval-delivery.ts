@@ -1,7 +1,7 @@
 import { and, asc, eq, lte, sql } from 'drizzle-orm';
 
-import { describeError, toStoredText } from '../db/client';
-import { approvals } from '../db/schema';
+import { describeError, toStoredText } from '../../core/db/client';
+import { approvals } from '../../core/db/schema';
 import {
   APPROVAL_TTL_HOURS,
   CHECK_INTERVAL_MS,

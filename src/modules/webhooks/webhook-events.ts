@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, inArray, lt, sql } from 'drizzle-orm';
 
-import { toStoredText, type Database } from '../db/client';
-import { webhookEvents } from '../db/schema';
+import { toStoredText, type Database } from '../../core/db/client';
+import { webhookEvents } from '../../core/db/schema';
 import { RECEIVED_STALE_AFTER_MINUTES, QUEUED_STALE_AFTER_MINUTES } from './webhook-constants';
 import type { NewWebhookEvent } from './webhook.types';
 

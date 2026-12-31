@@ -1,7 +1,7 @@
 import { Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
 
-import { describeError, type Database } from '../db/client';
+import { describeError, type Database } from '../../core/db/client';
 import {
   WEBHOOK_QUEUE_NAME,
   RECOVERY_INTERVAL_MS,

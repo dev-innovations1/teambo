@@ -5,8 +5,8 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { createHmac } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { Database } from '../db/client';
-import { webhookEvents } from '../db/schema';
+import type { Database } from '../../core/db/client';
+import { webhookEvents } from '../../core/db/schema';
 import { receiveWebhook } from './receive-webhook';
 import { githubReader } from './webhook-providers';
 

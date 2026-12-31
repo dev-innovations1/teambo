@@ -1,4 +1,4 @@
-import type { SlackBlock } from '../slack/slack.types';
+import type { SlackBlock } from '../../services/slack/slack.types';
 
 import {
   APPROVE_ACTION_ID,

@@ -1,4 +1,4 @@
-import { describeError } from '../db/client';
+import { describeError } from '../../core/db/client';
 import { MAX_BODY_BYTES } from './webhook-constants';
 import { saveWebhookEvent } from './webhook-events';
 import type { WebhookDependencies } from './webhook.types';

@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 
-import type { Database } from '../db/client';
-import type { approvals } from '../db/schema';
-import type { SlackClient } from '../slack/slack-client';
-import type { SlackBlock } from '../slack/slack.types';
+import type { Database } from '../../core/db/client';
+import type { approvals } from '../../core/db/schema';
+import type { SlackClient } from '../../services/slack/slack-client';
+import type { SlackBlock } from '../../services/slack/slack.types';
 import type { OUTCOME_TEXTS } from './approval-constants';
 
 export interface ApprovalDisplay {

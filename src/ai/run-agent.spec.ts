@@ -5,8 +5,8 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import type { Database } from '../db/client';
-import { calls, identityDirectories, runs } from '../db/schema';
+import type { Database } from '../core/db/client';
+import { calls, identityDirectories, runs } from '../core/db/schema';
 import type { AgentTool } from './agent.types';
 import { createClaudeGateway } from './claude-gateway';
 import { runAgent } from './run-agent';

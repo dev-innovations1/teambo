@@ -1,7 +1,7 @@
 import { DrizzleQueryError, eq, sql } from 'drizzle-orm';
 
-import { toStoredText, type Database } from '../db/client';
-import { calls, runs } from '../db/schema';
+import { toStoredText, type Database } from '../../core/db/client';
+import { calls, runs } from '../../core/db/schema';
 import { INTERRUPTED_RUN_REASON } from './journal-constants';
 import type { NewRun, NewCall } from './journal.types';
 

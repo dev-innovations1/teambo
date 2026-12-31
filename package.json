@@ -8,12 +8,12 @@
   "packageManager": "yarn@4.19.0",
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
-    "build": "next build && esbuild src/worker/main.ts src/db/migrate.ts --bundle --platform=node --target=node22 --outbase=src --outdir=dist --out-extension:.js=.cjs",
+    "build": "next build && esbuild src/worker/main.ts src/core/db/migrate.ts --bundle --platform=node --target=node22 --outbase=src --outdir=dist --out-extension:.js=.cjs",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file=.env.local --import tsx src/db/migrate.ts",
+    "db:migrate": "node --env-file=.env.local --import tsx src/core/db/migrate.ts",
     "stack:up": "docker compose --env-file .env.local up --build",
     "stack:down": "docker compose --env-file .env.local down"
   },

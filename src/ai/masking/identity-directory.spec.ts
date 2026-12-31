@@ -3,8 +3,8 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { Database } from '../db/client';
-import { createSlackClient } from '../slack/slack-client';
+import type { Database } from '../../core/db/client';
+import { createSlackClient } from '../../services/slack/slack-client';
 import { findIdentityDirectory, refreshSlackIdentityDirectory } from './identity-directory';
 
 const client = new PGlite();

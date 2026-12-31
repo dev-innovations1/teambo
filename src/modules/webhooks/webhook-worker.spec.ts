@@ -1,7 +1,7 @@
 import { DelayedError, type Job } from 'bullmq';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Database } from '../db/client';
+import type { Database } from '../../core/db/client';
 import { findWebhookEventOrDelayJob } from './webhook-worker';
 import type { WebhookJobData } from './webhook.types';
 

@@ -1,15 +1,15 @@
-import { createApprovals } from '../approvals/approvals';
-import { parseWorkerEnv } from '../config/env';
-import { createDatabase } from '../db/client';
-import { DATABASE_TIMEOUT_MS } from '../db/db-constants';
-import { checkDependencies } from '../health/check-dependencies';
-import { markInterruptedRunsFailed } from '../journal/run-journal';
-import { startIdentityRefresh } from '../masking/identity-directory';
-import { createRedis, createWorkerRedis } from '../redis/client';
-import { createSlackClient } from '../slack/slack-client';
-import { createWebhookQueue, startWebhookRecovery } from '../webhooks/webhook-queue';
-import { startWebhookWorker } from '../webhooks/webhook-worker';
-import type { WebhookEvent } from '../webhooks/webhook.types';
+import { createApprovals } from '../modules/approvals/approvals';
+import { parseWorkerEnv } from '../core/config/env';
+import { createDatabase } from '../core/db/client';
+import { DATABASE_TIMEOUT_MS } from '../core/db/db-constants';
+import { checkDependencies } from '../modules/health/check-dependencies';
+import { markInterruptedRunsFailed } from '../ai/journal/run-journal';
+import { startIdentityRefresh } from '../ai/masking/identity-directory';
+import { createRedis, createWorkerRedis } from '../core/redis/client';
+import { createSlackClient } from '../services/slack/slack-client';
+import { createWebhookQueue, startWebhookRecovery } from '../modules/webhooks/webhook-queue';
+import { startWebhookWorker } from '../modules/webhooks/webhook-worker';
+import type { WebhookEvent } from '../modules/webhooks/webhook.types';
 import { SHUTDOWN_TIMEOUT_MS } from './worker-constants';
 
 async function logWebhookEvent({ id, provider, eventType }: WebhookEvent) {

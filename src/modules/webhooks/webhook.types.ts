@@ -1,7 +1,7 @@
 import type { Redis } from 'ioredis';
 
-import type { Database } from '../db/client';
-import type { webhookEvents } from '../db/schema';
+import type { Database } from '../../core/db/client';
+import type { webhookEvents } from '../../core/db/schema';
 
 export interface WebhookDependencies {
   database: Database;

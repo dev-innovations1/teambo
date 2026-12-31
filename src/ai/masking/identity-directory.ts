@@ -1,9 +1,9 @@
 import { eq, sql } from 'drizzle-orm';
 
-import { describeError, type Database } from '../db/client';
-import { identityDirectories } from '../db/schema';
-import type { SlackClient, SlackUser } from '../slack/slack-client';
-import type { WebhookProvider } from '../webhooks/webhook.types';
+import { describeError, type Database } from '../../core/db/client';
+import { identityDirectories } from '../../core/db/schema';
+import type { SlackClient, SlackUser } from '../../services/slack/slack-client';
+import type { WebhookProvider } from '../../modules/webhooks/webhook.types';
 import { REFRESH_INTERVAL_MS, SLACKBOT_USER_ID, MIN_NAME_LENGTH } from './masking-constants';
 import type { KnownIdentity } from './masking.types';
 

@@ -4,8 +4,8 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import type { Database } from '../db/client';
-import { webhookEvents } from '../db/schema';
+import type { Database } from '../../core/db/client';
+import { webhookEvents } from '../../core/db/schema';
 import { recoverWebhookEvents, type WebhookQueue } from './webhook-queue';
 
 const client = new PGlite();

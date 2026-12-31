@@ -6,9 +6,9 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import type { Database } from '../db/client';
-import { approvals, webhookEvents } from '../db/schema';
-import { createSlackClient } from '../slack/slack-client';
+import type { Database } from '../../core/db/client';
+import { approvals, webhookEvents } from '../../core/db/schema';
+import { createSlackClient } from '../../services/slack/slack-client';
 import { receiveWebhook } from '../webhooks/receive-webhook';
 import { slackInteractionsReader } from '../webhooks/webhook-providers';
 import type { ApprovalAction } from './approval.types';
