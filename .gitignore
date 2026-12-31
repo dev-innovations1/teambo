@@ -9,3 +9,4 @@ coverage/
 .DS_Store
 .yarn/
 next-env.d.ts
+GLOSSARY.md

@@ -1,9 +1,9 @@
 import { after } from 'next/server';
 
-import { describeError } from '../../../db/client';
-import { receiveWebhook } from '../../../webhooks/receive-webhook';
-import { enqueueWebhookEvent } from '../../../webhooks/webhook-queue';
-import type { WebhookReader } from '../../../webhooks/webhook.types';
+import { describeError } from '../../../core/db/client';
+import { receiveWebhook } from '../../../modules/webhooks/receive-webhook';
+import { enqueueWebhookEvent } from '../../../modules/webhooks/webhook-queue';
+import type { WebhookReader } from '../../../modules/webhooks/webhook.types';
 import { getWebConnections } from '../../web-connections';
 
 export function createWebhookRoute(reader: WebhookReader) {
